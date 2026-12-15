@@ -76,4 +76,4 @@ Working locally and inside Docker. The CI pipeline passes. Deployment to a publi
 
 ## About
 
-Built by Benedicta, a customer support and junior cloud and DevOps professional based in Benin City, Nigeria, as a hands-on project to practise building and shipping a real application.
+Built by Benedicta, a technical/customer support and junior cloud and DevOps professional based in Benin City, Nigeria, as a hands-on project to practise building and shipping a real application.
