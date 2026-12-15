@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Build the Docker image
+        run: docker build -t benin-price-tracker ./backend
+
+      - name: Start the app
+        run: docker run -d -p 8000:8000 --name app benin-price-tracker
+
+      - name: Check that the app answers
+        run: |
+          sleep 5
+          curl --fail http://localhost:8000/
+          curl --fail http://localhost:8000/prices
