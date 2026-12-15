@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Benin Price Tracker</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 16px; background: #f6f7f4; color: #222; }
+    h1 { font-size: 22px; }
+    form, .card { background: #fff; padding: 14px; border-radius: 10px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    input { width: 100%; padding: 10px; margin: 6px 0 12px; box-sizing: border-box; font-size: 16px; }
+    button { width: 100%; padding: 12px; font-size: 16px; background: #1b7f4b; color: #fff; border: 0; border-radius: 8px; }
+    .price { font-weight: bold; color: #1b7f4b; }
+    .small { color: #666; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>Benin Price Tracker</h1>
+  <p class="small">Share what you paid at the market today, so others can check before they go.</p>
+
+  <form id="priceForm">
+    <label>Item</label>
+    <input id="item" list="items" placeholder="e.g. Garri" required>
+    <datalist id="items">
+      <option value="Rice (local)">
+      <option value="Garri">
+      <option value="Beans">
+      <option value="Yam">
+      <option value="Tomatoes">
+      <option value="Pepper">
+      <option value="Onions">
+      <option value="Palm oil">
+      <option value="Vegetable oil">
+      <option value="Eggs">
+    </datalist>
+
+    <label>Market</label>
+    <input id="market" placeholder="e.g. New Benin Market" required>
+
+    <label>Price (&#8358;)</label>
+    <input id="price" type="number" min="1" required>
+
+    <label>Unit</label>
+    <input id="unit" placeholder="e.g. per derica" required>
+
+    <button type="submit">Share price</button>
+    <p id="status" class="small"></p>
+  </form>
+
+  <h2>Latest prices</h2>
+  <div id="list"></div>
+
+  <script>
+    async function loadPrices() {
+      const res = await fetch("/prices");
+      const data = await res.json();
+      const list = document.getElementById("list");
+      list.innerHTML = "";
+      if (data.length === 0) {
+        list.textContent = "No prices yet. Be the first to share one!";
+        return;
+      }
+      data.slice().reverse().forEach(function (p) {
+        const card = document.createElement("div");
+        card.className = "card";
+        const title = document.createElement("div");
+        title.textContent = p.item + " - " + p.market;
+        const price = document.createElement("div");
+        price.className = "price";
+        price.textContent = "\u20A6" + p.price.toLocaleString() + " " + p.unit;
+        card.appendChild(title);
+        card.appendChild(price);
+        list.appendChild(card);
+      });
+    }
+
+    document.getElementById("priceForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const body = {
+        item: document.getElementById("item").value,
+        market: document.getElementById("market").value,
+        price: parseInt(document.getElementById("price").value),
+        unit: document.getElementById("unit").value
+      };
+      const status = document.getElementById("status");
+      const res = await fetch("/prices", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (res.ok) {
+        status.textContent = "Thank you! Price shared.";
+        e.target.reset();
+        loadPrices();
+      } else {
+        status.textContent = "Something went wrong. Please check your entries and try again.";
+      }
+    });
+
+    loadPrices();
+  </script>
+</body>
+</html>

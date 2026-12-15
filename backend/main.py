@@ -1,6 +1,7 @@
 import sqlite3
 from fastapi import FastAPI
-from pydantic import BaseModel
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
 
 app = FastAPI()
 
@@ -33,15 +34,15 @@ create_table()
 
 
 class PriceReport(BaseModel):
-    item: str
-    market: str
-    price: int
-    unit: str
+    item: str = Field(min_length=1, max_length=50)
+    market: str = Field(min_length=1, max_length=60)
+    price: int = Field(gt=0)
+    unit: str = Field(min_length=1, max_length=30)
 
 
 @app.get("/")
 def home():
-    return {"message": "Welcome to the Benin Price Tracker"}
+    return FileResponse("index.html")
 
 
 @app.post("/prices")
